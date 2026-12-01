@@ -1,153 +1,215 @@
-// Mobile menu toggle
-const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-const mainNav = document.getElementById("mainNav");
-const headerBtn = document.querySelector(".header-btn");
+// ============================================================
+// Brainwave.io — Landing Page Interactions
+// ============================================================
 
-mobileMenuBtn.addEventListener("click", () => {
-  mainNav.classList.toggle("active");
-  document.body.classList.toggle("menu-open");
+document.addEventListener("DOMContentLoaded", () => {
+  // ----------------------------------------------------------
+  // Mobile menu
+  // ----------------------------------------------------------
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+  const mainNav = document.getElementById("mainNav");
+  const headerBtn = document.querySelector(".header-btn");
 
-  // Change icon based on menu state
-  const icon = mobileMenuBtn.querySelector("i");
+  function openMobileMenu() {
+    mainNav.classList.add("active");
+    document.body.classList.add("menu-open");
+    mobileMenuBtn.setAttribute("aria-expanded", "true");
 
-  if (mainNav.classList.contains("active")) {
+    const icon = mobileMenuBtn.querySelector("i");
     icon.classList.remove("fa-bars");
     icon.classList.add("fa-times");
 
-    // Clone header button for mobile menu
-    if (!document.querySelector(".header-btn.mobile-visible")) {
-      const mobileBtn = headerBtn.cloneNode(true);
-      mobileBtn.classList.add("mobile-visible");
+    // Add mobile CTA once
+    if (!mainNav.querySelector(".header-btn.mobile-visible")) {
+      const mobileBtn = document.createElement("button");
+      mobileBtn.type = "button";
+      mobileBtn.className = "header-btn mobile-visible";
+      mobileBtn.textContent = "Get started a project";
       mobileBtn.addEventListener("click", () => {
-        alert("Get Started button clicked from mobile menu");
         closeMobileMenu();
+        alert(
+          "Thank you for your interest! This would navigate to the project page in a real implementation.",
+        );
       });
       mainNav.appendChild(mobileBtn);
     }
-  } else {
-    closeMobileMenu();
-  }
-});
-
-// Function to close mobile menu
-function closeMobileMenu() {
-  const icon = mobileMenuBtn.querySelector("i");
-  icon.classList.remove("fa-times");
-  icon.classList.add("fa-bars");
-  mainNav.classList.remove("active");
-  document.body.classList.remove("menu-open");
-
-  // Remove the mobile button when menu closes
-  const mobileBtn = document.querySelector(".header-btn.mobile-visible");
-  if (mobileBtn) {
-    mobileBtn.remove();
-  }
-}
-
-// Close mobile menu when clicking outside
-document.addEventListener("click", (e) => {
-  if (
-    !e.target.closest("nav") &&
-    !e.target.closest(".mobile-menu-btn") &&
-    mainNav.classList.contains("active")
-  ) {
-    closeMobileMenu();
-  }
-});
-
-// Close mobile menu when window is resized to desktop size
-window.addEventListener("resize", () => {
-  if (window.innerWidth >= 1024 && mainNav.classList.contains("active")) {
-    closeMobileMenu();
-  }
-});
-
-// Add scroll effect to header
-let lastScroll = 0;
-const header = document.querySelector("header");
-
-window.addEventListener("scroll", () => {
-  const currentScroll = window.pageYOffset;
-
-  if (currentScroll > 100) {
-    header.classList.add("scrolled");
-  } else {
-    header.classList.remove("scrolled");
   }
 
-  lastScroll = currentScroll;
-});
+  function closeMobileMenu() {
+    mainNav.classList.remove("active");
+    document.body.classList.remove("menu-open");
+    mobileMenuBtn.setAttribute("aria-expanded", "false");
 
-// Button click handlers (excluding mobile button)
-document.querySelectorAll(".hero-btn, .footer-cta-btn").forEach((button) => {
-  button.addEventListener("click", (e) => {
-    e.preventDefault();
-    alert(
-      "Thank you for your interest! This would navigate to the project page in a real implementation."
-    );
-  });
-});
+    const icon = mobileMenuBtn.querySelector("i");
+    icon.classList.remove("fa-times");
+    icon.classList.add("fa-bars");
 
-// Original header button click handler (desktop only)
-if (headerBtn) {
-  headerBtn.addEventListener("click", (e) => {
-    e.preventDefault();
-    alert(
-      "Thank you for your interest! This would navigate to the project page in a real implementation."
-    );
-  });
-}
+    const mobileBtn = mainNav.querySelector(".header-btn.mobile-visible");
+    if (mobileBtn) mobileBtn.remove();
+  }
 
-// Navigation click handlers
-document.querySelectorAll("nav li").forEach((item) => {
-  item.addEventListener("click", () => {
-    alert(`Navigating to ${item.textContent} section`);
-    closeMobileMenu();
-  });
-});
+  if (mobileMenuBtn) {
+    mobileMenuBtn.addEventListener("click", () => {
+      if (mainNav.classList.contains("active")) {
+        closeMobileMenu();
+      } else {
+        openMobileMenu();
+      }
+    });
+  }
 
-// Footer links click handlers
-document.querySelectorAll(".footer-column ul li").forEach((item) => {
-  item.addEventListener("click", () => {
-    alert(`Navigating to ${item.textContent} page`);
-  });
-});
-
-// Social icons click handlers
-document.querySelectorAll(".social-icon").forEach((icon) => {
-  icon.addEventListener("click", () => {
-    const platform = icon
-      .querySelector("i")
-      .className.split(" ")[1]
-      .split("-")[1];
-    alert(`Opening Brainwave.io ${platform} page`);
-  });
-});
-
-// Add click handlers for the service cards
-document.querySelectorAll(".service-card").forEach((card) => {
-  card.addEventListener("click", (e) => {
-    // Don't trigger if clicking the link
-    if (!e.target.closest(".card-link")) {
-      const title = card.querySelector(".card-title").textContent;
-      alert(`Would navigate to detailed ${title} page`);
+  // Close on outside click
+  document.addEventListener("click", (e) => {
+    if (
+      mainNav.classList.contains("active") &&
+      !e.target.closest("#mainNav") &&
+      !e.target.closest("#mobileMenuBtn")
+    ) {
+      closeMobileMenu();
     }
   });
-});
 
-// Add click handlers for the "Learn more" links
-document.querySelectorAll(".card-link").forEach((link) => {
-  link.addEventListener("click", (e) => {
-    e.preventDefault();
-    const card = link.closest(".service-card");
-    const title = card.querySelector(".card-title").textContent;
-    alert(`Navigating to detailed ${title} service page`);
+  // Close on Escape
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && mainNav.classList.contains("active")) {
+      closeMobileMenu();
+    }
   });
-});
 
-// Form submission handler
-document.querySelector(".contact-form").addEventListener("submit", (e) => {
-  e.preventDefault();
-  alert("Thank you for your message! We will get back to you soon.");
-  e.target.reset();
+  // Close on resize to desktop
+  window.addEventListener("resize", () => {
+    if (window.innerWidth >= 1024 && mainNav.classList.contains("active")) {
+      closeMobileMenu();
+    }
+  });
+
+  // ----------------------------------------------------------
+  // Header scroll effect
+  // ----------------------------------------------------------
+  const header = document.querySelector("header");
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (header) {
+        header.classList.toggle("scrolled", window.pageYOffset > 100);
+      }
+    },
+    { passive: true },
+  );
+
+  // ----------------------------------------------------------
+  // Nav items — smooth scroll + keyboard support
+  // ----------------------------------------------------------
+  const navMap = {
+    Demos: ".hero-section",
+    Pages: ".services-section",
+    Support: ".contact-section",
+    Contact: ".contact-section",
+  };
+
+  document.querySelectorAll("nav ul li").forEach((item) => {
+    item.addEventListener("click", () => {
+      closeMobileMenu();
+      const target = document.querySelector(navMap[item.textContent.trim()]);
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+    });
+
+    item.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        item.click();
+      }
+    });
+  });
+
+  // ----------------------------------------------------------
+  // Service card links
+  // ----------------------------------------------------------
+  document.querySelectorAll(".card-link").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      const card = link.closest(".service-card");
+      const title =
+        card?.querySelector(".card-title")?.textContent || "service";
+      alert(`Navigating to detailed ${title} service page`);
+    });
+  });
+
+  // ----------------------------------------------------------
+  // Pricing buttons
+  // ----------------------------------------------------------
+  document.querySelectorAll(".plan-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const plan =
+        btn.closest(".pricing-card")?.querySelector(".plan-badge span")
+          ?.textContent || "plan";
+      alert(`You selected the ${plan} plan. Redirecting to checkout...`);
+    });
+  });
+
+  // ----------------------------------------------------------
+  // Play button
+  // ----------------------------------------------------------
+  const playButton = document.querySelector(".play-button");
+  if (playButton) {
+    playButton.addEventListener("click", () => {
+      alert("Video would play here in a real implementation.");
+    });
+  }
+
+  // ----------------------------------------------------------
+  // Main CTA buttons
+  // ----------------------------------------------------------
+  document
+    .querySelectorAll(".hero-btn, .footer-cta-btn, .header-btn")
+    .forEach((button) => {
+      button.addEventListener("click", (e) => {
+        e.preventDefault();
+        alert(
+          "Thank you for your interest! This would navigate to the project page in a real implementation.",
+        );
+      });
+    });
+
+  // ----------------------------------------------------------
+  // Social icons
+  // ----------------------------------------------------------
+  document.querySelectorAll(".social-icon").forEach((icon) => {
+    icon.addEventListener("click", (e) => {
+      e.preventDefault();
+      const label = icon.getAttribute("aria-label") || "social";
+      alert(`Opening Brainwave.io ${label} page`);
+    });
+  });
+
+  // ----------------------------------------------------------
+  // Footer links
+  // ----------------------------------------------------------
+  document.querySelectorAll(".footer-column ul li").forEach((item) => {
+    item.addEventListener("click", () => {
+      alert(`Navigating to ${item.textContent} page`);
+    });
+  });
+
+  // ----------------------------------------------------------
+  // Contact form
+  // ----------------------------------------------------------
+  const contactForm = document.querySelector(".contact-form");
+  if (contactForm) {
+    contactForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const btn = contactForm.querySelector(".submit-btn");
+      const original = btn.textContent;
+      btn.textContent = "Sending...";
+      btn.disabled = true;
+
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.disabled = false;
+        contactForm.reset();
+        alert("Thank you for your message! We will get back to you soon.");
+      }, 800);
+    });
+  }
 });
